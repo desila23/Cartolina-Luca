@@ -4631,7 +4631,7 @@ window.creaStanza = function creaStanza(canvas) {
     }
     c.restore();
     // Foto di gruppo davanti alla busta
-    ['valerio','frakka','lorenzo','manolo','samuele'].forEach((id,i)=>{
+    ['valerio','frakka','samuele','manolo','lorenzo'].forEach((id,i)=>{
       const x = 36 + i*36, y = 282 - Math.abs(2-i)*6;
       b(x-14,y,28,3,dark);
       PL.drawCharacter(c,id,x,y,{time:t,pose:'stand',dir:Math.sign(2-i),

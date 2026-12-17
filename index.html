@@ -3323,7 +3323,12 @@ window.creaStanza = function creaStanza(canvas) {
 
     // 8. Mouth (hy + 10)
     const my = hy + 10;
-    if (isAngry) {
+    if (opts.kissSide) {
+      const side = opts.kissSide;
+      box(cx + side * 4 - 1, my, 3, 1, 'i');
+      dot(cx + side * 5, my - 1, 'M');
+      dot(cx + side * 5, my + 1, 'M');
+    } else if (isAngry) {
       const openWide = sin(time * 24) > -0.25;
       box(gx - 3, my - 1, 7, openWide ? 3 : 2, 'AD');
       box(gx - 2, my - 1, 5, 1, 'W');
@@ -4338,16 +4343,28 @@ window.creaStanza = function creaStanza(canvas) {
     makeDrawers,
     drawHead,
     drawCharacter,
-    drawHug(ctx,a,l,time) {
+    drawHug(ctx, a, l, time, squeeze = 0, kiss = 0, auroraKisses = true) {
       const {stroke,stamp} = makeDrawers(ctx);
-      // Avambraccio fino alla spalla vicina, dita sul bordo della manica.
-      for(const [w,col] of [[4,'k'],[2,'SF']]){
-        stroke(a.bx+5,a.by+3,a.bx+9,a.by+5,w,col);
-        stroke(a.bx+9,a.by+5,l.bx-7,l.by+2,w,col);
+      const elbowY = a.by + 5 - R(2 * squeeze);
+      const handX = l.bx - 7 + R(4 * squeeze);
+      const handY = l.by + 3 - R(2 * squeeze);
+      for (const [width,color] of [[4,'k'],[2,'SF']]) {
+        stroke(a.bx+5,a.by+3,a.bx+9,elbowY,width,color);
+        stroke(a.bx+9,elbowY,handX,handY,width,color);
       }
-      stamp('dita',l.bx-9,l.by+1,true);
-
-      stamp(['.kk.kk.','kllkllk','klWlllk','.klllk.','..klk..','...k...'],a.hx+5,a.hy-11+R(sin(time*3)));
+      stamp('dita',handX-2,handY-1,true);
+      if (kiss > .55) {
+        const face = auroraKisses ? l : a;
+        const cheek = face.hx + (auroraKisses ? -7 : 7);
+        stamp(['.ii.','iMMi','.ii.'],cheek-2,face.hy+9);
+      }
+      const heartX = R((a.hx + l.hx)/2);
+      const heartY = Math.min(a.hy,l.hy) - 11 + R(sin(time*3)) - R(kiss*4);
+      stamp(['.kk.kk.','kllkllk','klWlllk','.klllk.','..klk..','...k...'],heartX-3,heartY);
+      if (kiss > .85) {
+        stamp(['i.i','iii','.i.'],heartX-8,heartY+4);
+        stamp(['i.i','iii','.i.'],heartX+5,heartY+1);
+      }
     },
     drawKissPair,
     drawGiftBox,
@@ -5507,24 +5524,41 @@ window.creaStanza = function creaStanza(canvas) {
       // Prepariamo la lista di rendering ordinata per profondita' Y (painter's algorithm impeccabile!)
       const drawQueue = [];
       const embrace = openedCount() > 0 && hf >= 1;
-      // Un salto a onda seguito da applausi. La coppia si muove insieme.
+      // Due strette, una pausa e un bacio sulla guancia a turno.
+      const hugTime = party ? stateTime % 8 : 0;
+      const beatTime = hugTime % 4;
+      const squeeze = pulse(beatTime, .08, .83, .31) + pulse(beatTime, .89, 1.65, .32);
+      const kiss = pulse(beatTime, 2.12, 3.38, .44);
+      const auroraKisses = hugTime < 4;
+
+      function cuddle(id) {
+        const aurora = id === 'aurora';
+        const giver = aurora === auroraKisses;
+        const direction = aurora ? 1 : -1;
+        const rock = -2 * squeeze + sin(beatTime * PI) * .6;
+        const jump = 4 * squeeze + (aurora ? 0 : 2 * kiss);
+        const sway = rock + direction * squeeze;
+        const lean = (aurora ? 2 : 0) + direction * (giver ? 3 : 1) * kiss;
+        const x = HUDDLE.luca.x + sway;
+        const y = HUDDLE.luca.y - jump;
+        return {
+          time, pose: 'sit', dir: direction, blush: true,
+          mood: squeeze > .35 ? 'laugh' : 'happy',
+          kissSide: giver && kiss > .55 ? direction : 0,
+          sway, lean, jump, nod: aurora ? squeeze : 0,
+          arms: aurora ? [null, null] : [null, [x+7, y-9, 2, 'hand']]
+        };
+      }
       function celebrate(id,opts) {
         if (!party) return opts;
-        const delay = {valerio:0,aurora:.18,luca:.18,frakka:.36,manolo:.54,lorenzo:.72,samuele:.9}[id];
+        if (id === 'aurora' || id === 'luca') return cuddle(id);
+        const delay = {valerio:0,frakka:.36,manolo:.54,lorenzo:.72,samuele:.9}[id];
         const beat = (stateTime+3.6-delay)%3.6;
         const jump = Math.max(0,sin(PI*unit(beat/.74)))*6 +
           Math.max(0,sin(PI*unit((beat-.85)/.55)))*3;
-        const pair = id==='aurora'||id==='luca';
         const pose = { time, pose:'sit', dir:opts.dir, mood:'laugh', jump,
           armPose:beat<1.55?'cheer':'clap', armPhase:(beat*1.65)%1,
           nod:sin(beat*PI*10/3)*.65 };
-        if(pair){
-          const side=id==='aurora'?-1:1;
-          const hand=[HUDDLE.luca.x+(side<0?-29:10),HUDDLE.luca.y-19-jump+4*sin(beat*PI*10/3),side*2,'palmo'];
-          pose.arms=side<0?[hand,null]:[null,hand];
-          pose.lean=side<0?2:0;
-          pose.blush=true;
-        }
         return pose;
       }
       if(party){
@@ -6001,7 +6035,7 @@ window.creaStanza = function creaStanza(canvas) {
                     pose: 'sit',
                     dir: 1,
                     mood: stateTime < 8.4 ? 'laugh' : 'smug',
-                    armPose: stateTime < 8.4 ? 'cheer' : 'smugArms',
+                    armPose: 'rest',
                     armPhase: (time * 3.2) % 1,
                     jump: stateTime < 8.4 ? Math.max(0, sin(time * 9)) * 2.2 : 0,
                     nod: sin(time * 5) * 0.7
@@ -6020,7 +6054,7 @@ window.creaStanza = function creaStanza(canvas) {
       drawQueue.sort((a, b) => a.y - b.y);
       for (const item of drawQueue) item.draw();
       if (embrace && auroraInfo && lucaInfo) {
-        PL.drawHug(ctx, auroraInfo, lucaInfo, time);
+        PL.drawHug(ctx, auroraInfo, lucaInfo, time, squeeze, kiss, auroraKisses);
       }
 
       // ================================================================

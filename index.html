@@ -876,6 +876,44 @@ window.creaStanza = function creaStanza(canvas) {
     rect(c, 58, 142, 4, 1, '#e0b044');
   }
 
+  function drawMiniquadro(c) {
+    // Cornice in noce, filetto dorato e passe-partout.
+    rect(c, 81, 176, 30, 30, '#0c1020');
+    rect(c, 80, 174, 30, 30, OUTLINE);
+    rect(c, 81, 175, 28, 28, '#703726');
+    rect(c, 81, 175, 28, 1, '#e99a55');
+    rect(c, 81, 176, 1, 26, '#b96433');
+    strokeRect1px(c, 82, 176, 26, 26, '#e4ac51');
+    rect(c, 83, 177, 24, 24, '#ffe4b9');
+    drawBitmap(c, 84, 178, [
+      'wwwwwwwwwwpppppbbbbbba',
+      'wwwwwwwbbbpdddpaaaaaaa',
+      'wwwwbbbbbsppppsbwwwbba',
+      'wbbbbbbbsppppllsbwwbaa',
+      'bbbbbbssppplllllssbaaa',
+      'bbbbbsppllllllllllsaaa',
+      'bgggsppllllhhllllllsaa',
+      'bgggspllllhdhllllllsaa',
+      'gggspplllllhlllllllsaa',
+      'gggspldppplllllplllsaa',
+      'gggslpsplllllllllllsaa',
+      'ggplpsspllllllllsllsaa',
+      'ggplsgspllllllllsllsaa',
+      'gsllsgsplllllllldllsaa',
+      'gplsgssplllllllldplpaa',
+      'gspsgsplllllllllgslsaa',
+      'gspsgsplllllllllgslsaa',
+      'gspsgspllllllllpgslsaa',
+      'gspsgsplllllllpsgslsbb',
+      'gspsgkdppppppsdkgslsgg',
+      'sllsgkkkkkkkkkkkgslsgg',
+      'plpsgkkkkkkkkkkkglpsgg'
+    ], {
+      w:'#fff8e9', b:'#b29ba2', a:'#d7aa97', g:'#64596b', k:'#30273a',
+      d:'#ab635e', s:'#db8e78', p:'#ffc4a0', l:'#ffe3c3', h:'#bd8057'
+    });
+  }
+
   function drawStaticTvPcAndDesk(c) {
     // --- SCRIVANIA / MOBILE TV+PC (x = 82..206, y = 210..246) ---
     // Ombra a terra
@@ -1190,6 +1228,7 @@ window.creaStanza = function creaStanza(canvas) {
     drawWallPostersAndShelf(c);
     drawStaticFireplace(c);
     drawStaticTvPcAndDesk(c);
+    drawMiniquadro(c);
   }
 
   // ===================================================================

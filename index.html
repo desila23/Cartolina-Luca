@@ -876,7 +876,12 @@ window.creaStanza = function creaStanza(canvas) {
     rect(c, 58, 142, 4, 1, '#e0b044');
   }
 
-  function drawMiniquadro(c) {
+  function drawMiniquadro(target) {
+    const miniature = document.createElement('canvas');
+    miniature.width = 31;
+    miniature.height = 32;
+    const c = miniature.getContext('2d');
+    c.translate(-80, -174);
     // Cornice in noce, filetto dorato e passe-partout.
     rect(c, 81, 176, 30, 30, '#0c1020');
     rect(c, 80, 174, 30, 30, OUTLINE);
@@ -912,6 +917,10 @@ window.creaStanza = function creaStanza(canvas) {
       w:'#fff8e9', b:'#b29ba2', a:'#d7aa97', g:'#64596b', k:'#30273a',
       d:'#ab635e', s:'#db8e78', p:'#ffc4a0', l:'#ffe3c3', h:'#bd8057'
     });
+    target.save();
+    target.imageSmoothingEnabled = false;
+    target.drawImage(miniature, 86, 180, 19, 19);
+    target.restore();
   }
 
   function drawStaticTvPcAndDesk(c) {
